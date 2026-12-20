@@ -1,0 +1,31 @@
+
+  [1;38;2;@accent_rgb@mBASICS[0m
+   [1;37mSuper+Enter          [0mTerminal
+   [1;37mSuper+D              [0mApp launcher
+   [1;37mSuper+Shift+B        [0mShow / hide the browser
+   [1;37mSuper+Shift+F        [0mFile manager
+   [1;37mSuper+Shift+Q        [0mClose window
+   [1;37mSuper+Esc            [0mLock screen
+
+  [1;38;2;@accent_rgb@mMOVE AROUND  (arrows or H J K L)[0m
+   [1;37mSuper+arrows         [0mFocus another window
+   [1;37mSuper+Shift+arrows   [0mMove the window
+   [1;37mSuper+1..9           [0mGo to workspace
+   [1;37mSuper+Shift+1..9     [0mSend window to workspace
+
+  [1;38;2;@accent_rgb@mLAYOUT[0m
+   [1;37mSuper+F              [0mFullscreen
+   [1;37mSuper+W / S / E      [0mTabs / stack / normal tiling
+   [1;37mSuper+B / V          [0mNext window beside / below
+   [1;37mSuper+Shift+Space    [0mFloat or tile the window
+   [1;37mSuper+Space          [0mFocus floating / tiled
+   [1;37mSuper+R              [0mResize with arrows, Esc to end
+   [1;37mSuper+drag           [0mMove floating (right: resize)
+
+  [1;38;2;@accent_rgb@mSYSTEM[0m
+   [1;37mSuper+Shift+S        [0mScreenshot an area
+   [1;37mPrint                [0mScreenshot the whole screen
+   [1;37mSuper+Shift+C        [0mApply settings
+   [1;37mSuper+Shift+E        [0mExit Sway
+
+  [38;2;127;127;127mPress any key or Super+F1 to close[0m

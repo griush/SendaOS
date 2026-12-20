@@ -1,0 +1,28 @@
+#!/bin/sh
+# Started at login. Use only the graphics cards that have screen outputs, so on laptops
+# with a second GPU (no outputs) Sway doesn't wait for it to wake up. Main card first.
+first= rest=
+for card in /sys/class/drm/card[0-9] /sys/class/drm/card[0-9][0-9]; do
+    set -- "$card"/card*-*
+    [ -e "$1" ] || continue
+    if [ "$(cat "$card/device/boot_vga" 2>/dev/null)" = 1 ]; then
+        first=$first:/dev/dri/${card##*/}
+    else
+        rest=$rest:/dev/dri/${card##*/}
+    fi
+done
+cards=$first$rest; set --
+[ -n "$cards" ] && export WLR_DRM_DEVICES="${cards#:}"
+# Fill in the desktop defaults with the user's settings. If there are none at all,
+# start Sway's own basic config, so there is always a way in
+env -u SWAYSOCK senda apply
+[ -e ~/.local/share/senda/sway/config ] || set -- -c /etc/sway/config
+# Sway refuses to start with NVIDIA's driver unless it is told to
+[ -d /sys/module/nvidia ] && set -- --unsupported-gpu "$@"
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=sway:wlroots
+# "touch ~/.cache/sway-debug" records one detailed startup log (~/.cache/sway-start.log)
+if [ -e ~/.cache/sway-debug ]; then
+    rm ~/.cache/sway-debug
+    exec sway -d "$@" 2>~/.cache/sway-start.log
+fi
+exec sway "$@"

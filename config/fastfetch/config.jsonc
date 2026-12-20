@@ -1,0 +1,27 @@
+// System summary: run fastfetch. All options: fastfetch --help
+{
+    "logo": {
+        "type": "file",
+        "source": "/usr/local/share/sendaos/branding/logo.txt",
+        "color": { "1": "38;2;@accent_rgb@", "2": "white" },
+        "padding": { "top": 1, "left": 2, "right": 4 }
+    },
+    "display": {
+        "separator": "  ",
+        "color": { "keys": "38;2;@accent_rgb@", "title": "38;2;@accent_rgb@" }
+    },
+    "modules": [
+        "break",
+        "title",
+        "break",
+        "os",
+        "kernel",
+        "packages",
+        "shell",
+        "wm",
+        "uptime",
+        "cpu",
+        "gpu",
+        "memory"
+    ]
+}

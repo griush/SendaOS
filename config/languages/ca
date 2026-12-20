@@ -1,0 +1,20 @@
+# Català
+DATE_FORMAT="%A %-d de %B  %H:%M"
+# Optional: corrections to the finished date, as in: man sed
+# Here "5 de abril" -> "5 d'abril". Some systems already include the "de" in the month.
+DATE_FIX="s/ de de / de /; s/ de \(d['’]\)/ \1/; s/ de \([ao]\)/ d'\1/"
+
+WEATHER_CLEAR="Serè"
+WEATHER_PARTLY_CLOUDY="Parcialment ennuvolat"
+WEATHER_CLOUDY="Ennuvolat"
+WEATHER_FOG="Boira"
+WEATHER_DRIZZLE="Plugim"
+WEATHER_RAIN="Pluja"
+WEATHER_SNOW="Neu"
+WEATHER_STORM="Tempesta"
+
+WEATHER_FEELS_LIKE="Sensació"
+WEATHER_MIN_MAX="Mín/màx"
+WEATHER_RAIN_CHANCE="Prob. de pluja"
+WEATHER_HUMIDITY="Humitat"
+WEATHER_WIND="Vent"

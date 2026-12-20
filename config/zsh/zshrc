@@ -1,0 +1,123 @@
+# SendaOS defaults for zsh. Your changes go in ~/.zshrc
+
+### Accent colour: exact where the terminal can, the closest one elsewhere
+_accent='#@accent@'
+case $TERM:$COLORTERM in
+	linux:*) _accent=yellow ;;             # text console: 16 colours
+	*:truecolor|*:24bit) ;;
+	*) zmodload zsh/nearcolor ;;
+esac
+
+### History: shared between terminals, no duplicates. A leading space keeps a command out
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks
+
+### Behaviour
+setopt interactive_comments no_beep
+WORDCHARS=${WORDCHARS//[\/=.-]}         # Ctrl+W and Ctrl+arrows stop at / = . and -
+export EDITOR=${EDITOR:-vis}
+
+### Completion: Tab shows a menu, arrows move in it, Enter picks
+mkdir -p ~/.cache/zsh
+autoload -Uz compinit && compinit -d ~/.cache/zsh/completions
+zmodload zsh/complist
+eval "$(dircolors -b)"
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'   # ignore case if nothing else matches
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS} 'ma=48;2;@accent_rgb@;38;2;@on_accent_rgb@'
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format "%F{$_accent}%d%f"
+zstyle ':completion:*:warnings' format "%F{$_accent}no matches%f"
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path ~/.cache/zsh/cache
+
+### Keys
+bindkey -e                              # normal editing keys, also when EDITOR is vi-like
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+for k in '^[[A' '^[OA'; do bindkey $k up-line-or-beginning-search; done     # Up: history starting with
+for k in '^[[B' '^[OB'; do bindkey $k down-line-or-beginning-search; done   # what is already typed
+for k in '^[[H' '^[OH'; do bindkey $k beginning-of-line; done               # Home
+for k in '^[[F' '^[OF'; do bindkey $k end-of-line; done                     # End
+bindkey '^[[3~' delete-char                                                 # Delete
+bindkey '^[[1;5C' forward-word                                              # Ctrl+Right
+bindkey '^[[1;5D' backward-word                                             # Ctrl+Left
+bindkey -M menuselect '^[[Z' reverse-menu-complete                          # Shift+Tab in the menu
+unset k
+
+### Prompt:  user@computer folder ❯            main*  12s  14:32
+# The texts go through $psvar (%1v, %2v), so a branch name can never run as code
+zmodload zsh/datetime
+autoload -Uz add-zsh-hook
+
+_prompt_start() { _prompt_t0=$EPOCHREALTIME }
+
+_prompt_update() {
+	psvar=()
+	# %1v: how long the last command took, from 3 seconds up
+	if (( ${_prompt_t0:-0} )); then
+		local s=$(( int(EPOCHREALTIME - _prompt_t0) ))
+		if (( s >= 3600 )); then psvar[1]="$(( s / 3600 ))h$(( s % 3600 / 60 ))m"
+		elif (( s >= 60 )); then psvar[1]="$(( s / 60 ))m$(( s % 60 ))s"
+		elif (( s >= 3 )); then psvar[1]="${s}s"
+		fi
+	fi
+	_prompt_t0=0
+	# %2v: git branch, or commit if there is none; * means uncommitted changes
+	local line branch commit dirty
+	while IFS= read -r line; do
+		case $line in
+			'# branch.head '*) branch=${line#\# branch.head } ;;
+			'# branch.oid '*)  commit=${line#\# branch.oid } ;;
+			'#'*) ;;
+			*) dirty='*'; break ;;
+		esac
+	done < <(git --no-optional-locks status --porcelain=v2 --branch 2>/dev/null)
+	[[ $branch = '(detached)' ]] && branch=${commit[1,7]}
+	[[ -n $branch ]] && psvar[2]=$branch$dirty
+}
+zmodload zsh/mathfunc
+add-zsh-hook preexec _prompt_start
+add-zsh-hook precmd _prompt_update
+
+# Computer name: accent colour here, cyan over SSH. User: grey, red for root
+[[ -n $SSH_CONNECTION ]] && _prompt_host=cyan || _prompt_host=$_accent
+_prompt_arrow=❯; [[ $TERM = linux ]] && _prompt_arrow='>'     # the text console has no ❯
+PROMPT="%(!.%F{red}.%F{245})%n%F{245}@%F{$_prompt_host}%m%f %B%1~%b %(?.%F{$_accent}.%F{red})$_prompt_arrow%f "
+RPROMPT="%F{245}%(2V.%2v.)%(1V.  %F{$_accent}%1v%F{245}.)  %T%f"
+
+### Window title: folder, or the running command
+_title_idle() { print -Pn '\e]0;%n@%m: %~\a' }
+_title_run() { print -rn -- $'\e]0;'"${1//[[:cntrl:]]/ }"$'\a' }
+add-zsh-hook precmd _title_idle
+add-zsh-hook preexec _title_run
+
+### Aliases
+alias ls='ls --color=auto'
+alias ll='ls -alF'
+alias la='ls -A'
+alias grep='grep --color=auto'
+[[ -e ~/.config/fastfetch/config.jsonc ]] || alias fastfetch='fastfetch -c ~/.local/share/senda/fastfetch/config.jsonc'
+
+### Grey suggestions from history (Right accepts) and command colours. Colours go last
+for p in /usr/share/zsh/plugins /usr/share; do
+	if [[ -r $p/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+		ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=240'
+		source $p/zsh-autosuggestions/zsh-autosuggestions.zsh
+	fi
+	if [[ -r $p/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+		source $p/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+		ZSH_HIGHLIGHT_STYLES[command]="fg=$_accent"
+		ZSH_HIGHLIGHT_STYLES[builtin]="fg=$_accent"
+		ZSH_HIGHLIGHT_STYLES[alias]="fg=$_accent"
+		ZSH_HIGHLIGHT_STYLES[function]="fg=$_accent"
+		ZSH_HIGHLIGHT_STYLES[precommand]="fg=$_accent,underline"
+		ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red'
+		ZSH_HIGHLIGHT_STYLES[path]='underline'
+		break
+	fi
+done
+unset p

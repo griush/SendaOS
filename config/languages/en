@@ -1,0 +1,25 @@
+# English. Also used for any line missing from another language.
+#
+# To add a language, copy this file, name it after the language code (fr, de, pt_BR...)
+# and translate the text between the quotes. Names of days and months are not here:
+# they come from the system.
+
+# Order of the date, as in: man date
+DATE_FORMAT="%A %-d %B  %H:%M"
+
+# Weather: the sky
+WEATHER_CLEAR="Clear"
+WEATHER_PARTLY_CLOUDY="Partly cloudy"
+WEATHER_CLOUDY="Cloudy"
+WEATHER_FOG="Fog"
+WEATHER_DRIZZLE="Drizzle"
+WEATHER_RAIN="Rain"
+WEATHER_SNOW="Snow"
+WEATHER_STORM="Storm"
+
+# Weather: details shown when hovering
+WEATHER_FEELS_LIKE="Feels like"
+WEATHER_MIN_MAX="Min/max"
+WEATHER_RAIN_CHANCE="Chance of rain"
+WEATHER_HUMIDITY="Humidity"
+WEATHER_WIND="Wind"

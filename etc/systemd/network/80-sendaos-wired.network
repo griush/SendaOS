@@ -1,0 +1,16 @@
+# Cable: automatic address, preferred over Wi-Fi
+[Match]
+Type=ether
+Kind=!*
+
+[Link]
+RequiredForOnline=routable
+
+[Network]
+DHCP=yes
+
+[DHCPv4]
+RouteMetric=100
+
+[IPv6AcceptRA]
+RouteMetric=100

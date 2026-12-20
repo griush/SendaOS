@@ -1,0 +1,11 @@
+# The filesystem package owns os-release, so its updates bring back Arch's name
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Restoring the SendaOS name...
+When = PostTransaction
+Exec = /usr/bin/install -m 644 /usr/local/share/sendaos/branding/os-release /usr/lib/os-release

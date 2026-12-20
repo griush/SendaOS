@@ -1,0 +1,13 @@
+color=@background@
+inside-color=@background@
+ring-color=@grey20@
+key-hl-color=@accent@
+line-color=@background@
+separator-color=@background@
+text-color=@accent@
+inside-ver-color=@background@
+ring-ver-color=@accent@
+text-ver-color=@accent@
+inside-wrong-color=@background@
+ring-wrong-color=ff3b30
+text-wrong-color=ff3b30

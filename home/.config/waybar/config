@@ -1,0 +1,9 @@
+// Your Waybar config. SendaOS never changes this file. Docs: man 5 waybar
+{
+    // SendaOS defaults. Anything you write here wins over them
+    "include": ["~/.local/share/senda/waybar/config"]
+
+    // Examples (put a comma after the line above). A list replaces the whole default list:
+    // "position": "top",
+    // "modules-right": ["wireplumber", "battery", "custom/date"]
+}

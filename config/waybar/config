@@ -1,0 +1,180 @@
+{
+    "layer": "top",
+    "position": "bottom",
+    "height": 24,
+    "spacing": 0,
+    "modules-left": [
+        "sway/workspaces",
+        "sway/mode"
+    ],
+    "modules-center": [],
+    "modules-right": [
+        "mpris",
+        "custom/disk",
+        "custom/sep#0",
+        "wireplumber",
+        "custom/sep#1",
+        @backlight@
+        "custom/vpn",
+        "network#wired",
+        "network#wifi",
+        "custom/wifi-off",
+        "bluetooth",
+        "power-profiles-daemon",
+        "battery",
+        "custom/weather",
+        "custom/date"
+    ],
+    "sway/workspaces": {
+        "disable-scroll": true
+    },
+    "custom/date": {
+        "exec": "~/.local/share/senda/waybar/date.sh",
+        "interval": 5,
+        "format": "󰃭 {}",
+        "tooltip": false
+    },
+    "wireplumber": {
+        "format": "{icon} {volume}%",
+        "format-muted": "󰝟 mut",
+        "format-icons": [
+            "󰕿",
+            "󰖀",
+            "󰕾"
+        ],
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "~/.local/share/senda/waybar/open.sh audio",
+        "max-volume": 100,
+        "scroll-step": 5
+    },
+    "backlight": {
+        "format": "{icon} {percent}% <span color='#@grey40@'>|</span>",
+        "format-icons": [
+            "󰃞",
+            "󰃟",
+            "󰃠"
+        ],
+        "on-scroll-up": "~/.local/share/senda/sway/brightness.sh up",
+        "on-scroll-down": "~/.local/share/senda/sway/brightness.sh down",
+        "tooltip": false
+    },
+    "bluetooth": {
+        "format-on": "󰂯 <span color='#@grey40@'>|</span>",
+        "format-connected": "󰂱 {device_alias:.20} <span color='#@grey40@'>|</span>",
+        "format-connected-battery": "󰂱 {device_alias:.20} {device_battery_percentage}% <span color='#@grey40@'>|</span>",
+        "format-off": "󰂲 <span color='#@grey40@'>|</span>",
+        "format-disabled": "󰂲 <span color='#@grey40@'>|</span>",
+        "tooltip-format": "Bluetooth {status}",
+        "on-click": "~/.local/share/senda/waybar/open.sh bluetooth",
+        "on-click-right": "rfkill toggle bluetooth",
+        "format-no-controller": ""
+    },
+    "battery": {
+        "interval": 10,
+        "states": {
+            "warning": 25,
+            "critical": 10
+        },
+        "format": "{icon} {capacity}% <span color='#@grey40@'>|</span>",
+        "format-charging": "󰂄 {capacity}% <span color='#@grey40@'>|</span>",
+        "format-icons": [
+            "󰂎",
+            "󰁺",
+            "󰁻",
+            "󰁼",
+            "󰁽",
+            "󰁾",
+            "󰁿",
+            "󰂀",
+            "󰂁",
+            "󰂂",
+            "󰁹"
+        ],
+        "tooltip-format": "{timeTo}"
+    },
+    "custom/sep#1": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/vpn": {
+        "exec": "~/.local/share/senda/waybar/vpn.sh",
+        "return-type": "json",
+        "interval": 3,
+        "format": "󰦝 {} <span color='#@grey40@'>|</span>"
+    },
+    "custom/sep#0": {
+        "format": "|",
+        "tooltip": false
+    },
+    "custom/disk": {
+        "exec": "~/.local/share/senda/waybar/disk.py",
+        "return-type": "json",
+        "interval": 60,
+        "format": "󰋊 {}"
+    },
+    "custom/weather": {
+        "exec": "~/.local/share/senda/waybar/weather.py",
+        "return-type": "json",
+        "interval": 900,
+        "format": "{} <span color='#@grey40@'>|</span>"
+    },
+    "mpris": {
+        "player": "kew",
+        "format": "󰝚 {dynamic} <span color='#@grey40@'>|</span>",
+        "format-paused": "󰏤 {dynamic} <span color='#@grey40@'>|</span>",
+        "format-stopped": "",
+        "dynamic-order": [
+            "artist",
+            "title"
+        ],
+        "dynamic-importance-order": [
+            "title",
+            "artist"
+        ],
+        "title-len": 30,
+        "dynamic-len": 45,
+        "tooltip-format": "{title}\n{artist}\n{album}"
+    },
+    "power-profiles-daemon": {
+        "format": "{icon} <span color='#@grey40@'>|</span>",
+        "format-icons": {
+            "default": "󰓅 ?",
+            "performance": "󰓅 power",
+            "balanced": "󰗑 balanced",
+            "power-saver": "󰌪 saving"
+        },
+        "tooltip-format": "Power profile: {profile}\nClick to change"
+    },
+    "network#wired": {
+        "interface": "e*",
+        "interval": 10,
+        "format-ethernet": "󰈀 wired <span color='#@grey40@'>|</span>",
+        "format-linked": "",
+        "format-disconnected": "",
+        "format-disabled": "",
+        "tooltip-format-ethernet": "{ifname}: {ipaddr}\n{bandwidthDownBits} down, {bandwidthUpBits} up"
+    },
+    "network#wifi": {
+        "interface": "wl*",
+        "interval": 10,
+        "format-wifi": "{icon} {essid:.20} <span color='#@grey40@'>|</span>",
+        "format-icons": [
+            "󰤯",
+            "󰤟",
+            "󰤢",
+            "󰤥",
+            "󰤨"
+        ],
+        "format-disconnected": "",
+        "format-disabled": "",
+        "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
+        "on-click": "~/.local/share/senda/waybar/open.sh wifi"
+    },
+    "custom/wifi-off": {
+        "exec": "~/.local/share/senda/waybar/wifi-off.sh",
+        "interval": 5,
+        "format": "󰤮 {} <span color='#@grey40@'>|</span>",
+        "tooltip": false,
+        "on-click": "~/.local/share/senda/waybar/open.sh wifi"
+    }
+}

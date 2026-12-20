@@ -1,0 +1,247 @@
+#!/bin/bash
+# senda: manages SendaOS. Run "senda help" for the commands.
+set -u
+
+system=/usr/local/share/sendaos                       # SendaOS itself, replaced by senda pull
+settings=~/.config/senda/settings                     # the user's choices
+devfile=~/.config/senda/dev                           # senda dev: path of a git clone to use instead
+out=~/.local/share/senda                              # the defaults, filled in with the settings
+
+die() { echo "senda: $*" >&2; exit 1; }
+warn() { echo "senda: $*" >&2; }
+
+usage() {
+	cat <<-'EOF'
+	usage: senda <command>
+
+	  apply           apply ~/.config/senda/settings to the desktop
+	  update          update Arch, Brave and SendaOS
+	  pull [tag]      go to the newest version of SendaOS, or to the given one
+	  version         show the installed version and the available ones
+	  dev [folder]    use a git clone of SendaOS for the desktop defaults
+	  dev off         go back to the installed defaults
+	EOF
+}
+
+### Colours. All of them are written as rrggbb, without the #
+# mix A B P: colour P percent of the way from A to B
+mix() {
+	local i a b c=
+	for i in 0 2 4; do
+		a=$((16#${1:i:2})) b=$((16#${2:i:2}))
+		printf -v c '%s%02x' "$c" $(( (a * (100 - $3) + b * $3 + 50) / 100 ))
+	done
+	echo "$c"
+}
+# contrast A: black or white, whichever reads better on A
+contrast() {
+	local light=$(( (16#${1:0:2} * 299 + 16#${1:2:2} * 587 + 16#${1:4:2} * 114) / 1000 ))
+	(( light < 128 )) && echo ffffff || echo 000000
+}
+# colour NAME VALUE DEFAULT: checks a colour from the settings
+colour() {
+	local c=${2#\#}
+	[[ -z $c ]] && c=$3
+	[[ $c =~ ^[0-9a-fA-F]{6}$ ]] || { warn "$1=\"$2\" is not a colour like #ff8c00, using #$3"; c=$3; }
+	echo "${c,,}"
+}
+rgb() { echo "$((16#${1:0:2}));$((16#${1:2:2}));$((16#${1:4:2}))"; }
+
+### senda apply
+cmd_apply() {
+	local source=$system name entry file text key new
+	[[ -r $devfile ]] && source=$(<"$devfile")
+	[[ -d $source/config ]] || die "no SendaOS defaults in $source"
+	# The defaults and this script change together, so use the one that comes with them
+	if [[ -x $source/bin/senda && ! $source/bin/senda -ef $0 ]]; then exec "$source/bin/senda" apply; fi
+
+	# 1. The settings. Anything empty comes from the preset of this machine, then from the defaults
+	local keys=(ACCENT BACKGROUND TEXT TERMINAL BROWSER KEYBOARD_LAYOUT KEYBOARD_VARIANT SCREEN_SCALE)
+	local "${keys[@]}"
+	for key in "${keys[@]}"; do printf -v "$key" ''; done
+	name=$(tr 'A-Z' 'a-z' 2>/dev/null </sys/class/dmi/id/product_name | tr -cs 'a-z0-9' '-')
+	file=$source/hosts/${name%-}
+	[[ -n ${name%-} && -r $file ]] && . "$file"
+	local -A preset
+	for key in "${keys[@]}"; do preset[$key]=${!key}; done
+	if [[ -r $settings ]]; then
+		bash -n "$settings" || die "fix $settings first"
+		. "$settings"
+	fi
+	for key in "${keys[@]}"; do [[ -n ${!key} ]] || printf -v "$key" '%s' "${preset[$key]}"; done
+
+	# 2. The value of each @placeholder@
+	local -A v
+	v[accent]=$(colour ACCENT "$ACCENT" ff8c00)
+	v[background]=$(colour BACKGROUND "$BACKGROUND" 000000)
+	v[text]=$(colour TEXT "$TEXT" d0d0d0)
+	v[bright]=$(contrast "${v[background]}")                  # strongest text on the background
+	v[on_accent]=$(contrast "${v[accent]}")                   # text on top of the accent
+	v[accent_light]=$(mix "${v[accent]}" ffffff 35)
+	v[accent_dark]=$(mix "${v[accent]}" 000000 60)
+	v[accent_rgb]=$(rgb "${v[accent]}")
+	v[on_accent_rgb]=$(rgb "${v[on_accent]}")
+	[[ ${v[bright]} = ffffff ]] && v[color_scheme]=prefer-dark || v[color_scheme]=prefer-light
+	# Status and syntax colours, darker on light backgrounds so they stay readable
+	local shade=0
+	[[ ${v[bright]} = 000000 ]] && shade=45
+	for entry in red=ff0000 green=00ff00 yellow=ffff00 blue=5c5cff cyan=00ffff \
+		soft_red=ff3b30 soft_green=87af5f soft_blue=87afd7 cream=ffdfaf; do
+		v[${entry%%=*}]=$(mix "${entry#*=}" 000000 $shade)
+	done
+	v[terminal]=${TERMINAL:-foot}
+	v[browser]=${BROWSER:-brave-origin}
+	v[keyboard_layout]=${KEYBOARD_LAYOUT:-us}
+	v[keyboard_variant]=$KEYBOARD_VARIANT
+	# The bar shows the brightness only on computers that can change it
+	compgen -G '/sys/class/backlight/*' >/dev/null && v[backlight]='"backlight",' || v[backlight]=
+	v[outputs]=
+	for entry in $SCREEN_SCALE; do
+		if [[ $entry =~ ^([A-Za-z0-9-]+)=([0-9]+(\.[0-9]+)?)$ ]]; then
+			v[outputs]+="output ${BASH_REMATCH[1]} scale ${BASH_REMATCH[2]}"$'\n'
+		else
+			warn "SCREEN_SCALE: \"$entry\" is not like eDP-1=1.5, ignored"
+		fi
+	done
+
+	# 3. Fill them in, in a new folder, and swap it in only when everything went well
+	mkdir -p "${out%/*}"
+	new=$(mktemp -d "${out%/*}/.senda.XXXXXX") || exit 1
+	trap 'rm -rf "${new:?}"' EXIT
+	cp -r "$source/config/." "$new/" && chmod -R u+w "$new" || die "could not copy the defaults"
+	while IFS= read -r file; do
+		text=$(<"$file")
+		# @grey20@: 20% of the way from the background to the strongest text
+		while [[ $text =~ @grey([0-9]+)@ ]]; do
+			key=${BASH_REMATCH[1]}
+			[[ -n ${v[grey$key]-} ]] || v[grey$key]=$(mix "${v[background]}" "${v[bright]}" "$key")
+			text=${text//"@grey$key@"/"${v[grey$key]}"}
+		done
+		for key in "${!v[@]}"; do text=${text//"@$key@"/"${v[$key]}"}; done
+		printf '%s\n' "$text" >"$file" || die "could not write $file"
+	done < <(grep -rlE '@[a-z_]+[0-9]*@' "$new")
+
+	# The folder icons live where programs look for icons
+	mkdir -p ~/.local/share/icons
+	rm -rf ~/.local/share/icons/Senda && mv "$new/icons/Senda" ~/.local/share/icons/Senda
+	rm -rf "$new/icons" "${out:?}"
+	mv "$new" "$out" && chmod 755 "$out" || die "could not update $out"
+	trap - EXIT
+
+	# 4. Inside Sway, show the changes now
+	if [[ -n ${SWAYSOCK-} ]]; then swaymsg -q reload; fi
+}
+
+### senda dev
+cmd_dev() {
+	case ${1-} in
+		'')  [[ -r $devfile ]] && echo "using $(<"$devfile")" || echo "off: using $system" ;;
+		off) rm -f "$devfile"; cmd_apply ;;
+		*)   [[ -d $1/config ]] || die "$1 is not a SendaOS clone"
+		     mkdir -p "${devfile%/*}"; realpath "$1" >"$devfile"; cmd_apply ;;
+	esac
+}
+
+### Versions. SendaOS is a git clone owned by root, and a version is a tag like v1.2
+repo() { git --no-pager -c safe.directory="$system" -c versionsort.suffix=- -C "$system" "$@"; }
+need_repo() { [[ -d $system/.git ]] || die "SendaOS is not installed in $system"; }
+# The newest version on the server, without downloading anything
+newest() {
+	GIT_TERMINAL_PROMPT=0 timeout 20 git -c safe.directory="$system" -c versionsort.suffix=- -C "$system" \
+		ls-remote --tags --refs --sort=-v:refname origin 'v[0-9]*' 2>/dev/null | sed 's|.*refs/tags/||;q'
+	return "${PIPESTATUS[0]}"
+}
+name_of() { repo describe --tags --exact-match "$1" 2>/dev/null || echo "$(repo rev-parse --short "$1") (no tag)"; }
+
+### senda version
+cmd_version() {
+	local tag mark head previous latest
+	need_repo
+	head=$(repo rev-parse HEAD) previous=$(repo rev-parse -q --verify refs/senda/previous)
+	echo "SendaOS $(name_of HEAD), $(repo log -1 --format='commit %h, %cs')"
+	[[ -r $devfile ]] && echo "Desktop defaults from $(<"$devfile") (senda dev)"
+	echo
+	while read -r tag; do
+		mark=
+		case $(repo rev-parse "$tag^{commit}") in
+			"$head") mark='  <- installed' ;;
+			"$previous") mark='  <- previous' ;;
+		esac
+		echo "  $(repo log -1 --format=%cs "$tag")  $tag$mark"
+	done < <(repo tag --sort=-v:refname --list 'v[0-9]*' | head -8)
+	if ! latest=$(newest); then
+		echo "Could not check for newer versions"
+	elif [[ -z $latest ]]; then
+		echo "There are no released versions yet"
+	elif ! repo rev-parse -q --verify "refs/tags/$latest" >/dev/null; then
+		echo "$latest is available: senda pull"
+	elif ! repo merge-base --is-ancestor "$latest" HEAD; then
+		echo "$latest is newer: senda pull"
+	else
+		echo "This is the newest version"
+	fi
+}
+
+### senda pull
+cmd_pull() {
+	local tag=${1-} asked=${1-} head answer new_packages new_settings
+	need_repo
+	if [[ -z $tag ]]; then
+		tag=$(newest) || die "could not reach the SendaOS repository"
+		[[ -n $tag ]] || { echo "SendaOS has no released versions yet"; return; }
+	fi
+	if ! repo rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+		echo "Downloading $tag"
+		doas git -C "$system" fetch -q --tags origin || die "could not download it"
+		repo rev-parse -q --verify "refs/tags/$tag" >/dev/null || die "there is no version $tag. See: senda version"
+	fi
+	head=$(repo rev-parse HEAD)
+	if [[ -z $asked ]] && repo merge-base --is-ancestor "$tag" HEAD; then
+		echo "SendaOS $(name_of HEAD) is up to date"; return
+	fi
+
+	# What changes
+	echo "SendaOS $(name_of HEAD) -> $tag"
+	if repo merge-base --is-ancestor HEAD "$tag"; then
+		repo log --no-merges --format='  + %s' "$head..$tag"
+	else
+		repo log --no-merges --format='  - %s' "$tag..$head"
+	fi
+	new_packages=$(comm -13 <(listed packages.txt "$head") <(listed packages.txt "$tag") | xargs)
+	new_settings=$(comm -13 <(listed home/.config/senda/settings "$head") <(listed home/.config/senda/settings "$tag") | xargs)
+	[[ -z $new_packages ]] || echo "New packages, installed together with the Arch updates: $new_packages"
+	[[ -z $new_settings ]] || echo "New settings for $settings: $new_settings"
+	repo diff --quiet "$head" "$tag" -- etc || echo "System files: $(repo diff --name-only "$head" "$tag" -- etc | sed 's|^|/|' | xargs)"
+	read -rp "Continue? [y/N] " answer || true
+	[[ ${answer,,} = y || ${answer,,} = yes ]] || { echo "Nothing changed"; return; }
+
+	# The new version finishes the job with its own scripts
+	if [[ $head != "$(repo rev-parse "$tag^{commit}")" ]]; then
+		doas git -C "$system" -c advice.detachedHead=false checkout -q --detach "$tag" || die "could not change to $tag"
+		doas git -C "$system" update-ref refs/senda/previous "$head"
+	fi
+	doas "$system/setup.sh" "$USER" || die "the setup did not finish. Try again with \"senda pull $tag\", or go back with \"senda pull <tag>\""
+	exec "$system/bin/senda" apply
+}
+# listed FILE COMMIT: the package names or setting names in that version of the file
+listed() { repo show "$2:$1" 2>/dev/null | sed 's/#.*//; s/=.*//' | xargs -rn1 | sort -u; }
+
+### senda update
+cmd_update() {
+	need_repo
+	doas pacman -Syu || die "the Arch update did not finish"
+	doas "$system/brave/install.sh" || warn "Brave was not updated"
+	[[ -d /usr/lib/modules/$(uname -r) ]] || echo "The kernel was updated: restart when you can"
+	cmd_pull
+}
+
+(( EUID != 0 )) || die "run it as your user, it asks for the password when needed"
+case ${1-} in
+	apply) cmd_apply ;;
+	update) cmd_update ;;
+	pull)  cmd_pull "${2-}" ;;
+	version|--version) cmd_version ;;
+	dev)   cmd_dev "${2-}" ;;
+	''|help|-h|--help) usage ;;
+	*)     usage >&2; exit 2 ;;
+esac

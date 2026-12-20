@@ -1,0 +1,17 @@
+# Español
+DATE_FORMAT="%A %-d de %B  %H:%M"
+
+WEATHER_CLEAR="Despejado"
+WEATHER_PARTLY_CLOUDY="Parcialmente nublado"
+WEATHER_CLOUDY="Nublado"
+WEATHER_FOG="Niebla"
+WEATHER_DRIZZLE="Llovizna"
+WEATHER_RAIN="Lluvia"
+WEATHER_SNOW="Nieve"
+WEATHER_STORM="Tormenta"
+
+WEATHER_FEELS_LIKE="Sensación"
+WEATHER_MIN_MAX="Mín/máx"
+WEATHER_RAIN_CHANCE="Prob. de lluvia"
+WEATHER_HUMIDITY="Humedad"
+WEATHER_WIND="Viento"

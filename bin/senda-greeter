@@ -1,0 +1,9 @@
+#!/bin/sh
+# Login screen, started by greetd. The text console has only 16 colours, so its
+# yellow (3) and bright yellow (B) become the SendaOS orange first.
+[ "$TERM" = linux ] && printf '\033]P3ff8c00\033]PBffb347'
+# Left aligned, with spaces in front: centring would move each line of the logo separately
+logo=$(sed 's/^/                          /' /usr/local/share/sendaos/branding/name-console.txt 2>/dev/null)
+exec tuigreet --time --remember --asterisks --cmd senda-session \
+    --greeting "${logo:-SendaOS}" --greet-align left \
+    --theme 'greet=yellow;border=yellow;prompt=yellow;time=yellow;button=yellow;action=darkgray;text=white;input=white;container=black'

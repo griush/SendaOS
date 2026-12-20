@@ -1,0 +1,35 @@
+# SendaOS settings. Edit this file, then press Super+Shift+C to apply the changes.
+# Write NAME="value", with no spaces around the =. Anything left empty uses its default.
+
+# Colours, as #rrggbb. Default: orange "#ff8c00" on black "#000000", with light grey text "#d0d0d0"
+# The greys in between are worked out from the background. The login screen stays orange.
+ACCENT=""
+BACKGROUND=""
+TEXT=""
+
+# Programs opened with Super+Enter and Super+Shift+B. Default: "foot" and "brave-origin"
+TERMINAL=""
+BROWSER=""
+
+# Keyboard layout and variant. Default: American English (QWERTY).
+# Examples: "es" and "" (Spanish), "fr" and "" (French), "us" and "dvorak" (Dvorak)
+# All of them: man xkeyboard-config
+KEYBOARD_LAYOUT=""
+KEYBOARD_VARIANT=""
+
+# Screen scale: bigger number, bigger everything. Default: Sway decides.
+# One entry per screen, separated by spaces. Names: swaymsg -t get_outputs
+# Example: "eDP-1=1.5 HDMI-A-1=1"
+SCREEN_SCALE=""
+
+# Language of the date and weather in the bar. Default: the system language.
+# Example: "fr_FR.UTF-8". The system must have it: see "locale -a" and /etc/locale.gen
+# Date order and weather words: ~/.local/share/senda/languages
+BAR_LANGUAGE=""
+
+# Weather in the bar. Default: off, with no internet requests. It needs all three values.
+# Two decimals are enough and keep the location approximate.
+# Example: "Paris", "48.86" and "2.35"
+WEATHER_PLACE=""
+WEATHER_LATITUDE=""
+WEATHER_LONGITUDE=""

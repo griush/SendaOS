@@ -1,0 +1,10 @@
+# Your Sway config. SendaOS never changes this file. Docs: man 5 sway
+
+# SendaOS defaults. Without this line, everything is up to you
+include ~/.local/share/senda/sway/config
+
+# Your changes go below and win over the defaults. Super+Shift+C applies them.
+# Replacing a SendaOS shortcut needs --no-warn. Examples:
+#   bindsym --no-warn $mod+d exec fuzzel
+#   gaps inner 0
+#   exec some-program-to-start-at-login

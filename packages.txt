@@ -1,0 +1,79 @@
+# Packages that setup.sh installs, all from the official Arch repositories.
+# The kernel, firmware, bootloader and graphics driver depend on the machine: see install.sh.
+
+# System
+opendoas
+git
+openssh
+man-db
+man-pages
+less
+unzip
+greetd
+greetd-tuigreet
+
+# Network and Bluetooth
+iwd
+impala
+wireless-regdb
+bluez
+bluetui
+
+# Sound
+pipewire
+pipewire-alsa
+pipewire-jack
+pipewire-pulse
+wireplumber
+rtkit
+pavucontrol
+
+# Desktop
+sway
+swaybg
+swaylock
+swayidle
+waybar
+wofi
+foot
+grim
+slurp
+wl-clipboard
+xorg-xwayland
+xdg-utils
+xdg-user-dirs
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+power-profiles-daemon
+python
+
+# Programs
+thunar
+gvfs
+tumbler
+kew
+vis
+vis-lexers
+fastfetch
+
+# Shell
+zsh
+zsh-completions
+zsh-autosuggestions
+zsh-syntax-highlighting
+
+# Look
+breeze-gtk
+breeze-icons
+breeze-cursors
+ttf-dejavu
+ttf-nerd-fonts-symbols-mono
+noto-fonts
+noto-fonts-emoji
+
+# Needed by Brave
+nss
+alsa-lib
+libcups
+gtk3

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Brave Origin
+GenericName=Web Browser
+Exec=/usr/local/bin/brave-origin %U
+Icon=brave-origin
+Terminal=false
+StartupNotify=true
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;application/pdf;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=/usr/local/bin/brave-origin
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Exec=/usr/local/bin/brave-origin --incognito

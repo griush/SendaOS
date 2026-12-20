@@ -1,0 +1,9 @@
+#!/bin/sh
+# Copies the boot program of the limine package to the EFI partition. Runs as root, from
+# install.sh and after each update of limine. Does nothing when SendaOS did not install it.
+[ -d /boot/EFI/sendaos ] || exit 0
+for file in /boot/EFI/sendaos/limine.efi /boot/EFI/BOOT/BOOTX64.EFI; do
+    # EFI/BOOT may belong to another system: only replace it when it is Limine
+    case $file in */BOOT/*) grep -qs Limine "$file" || continue ;; esac
+    cp /usr/share/limine/BOOTX64.EFI "$file.new" && mv "$file.new" "$file" || exit 1
+done
