@@ -73,6 +73,8 @@ fi
 ### Services
 step "Services"
 services=(greetd bluetooth power-profiles-daemon systemd-timesyncd fstrim.timer)
+# NVIDIA's driver: save the card's memory before sleep, or the screen can stay black after it
+pacman -Q nvidia-utils &>/dev/null && services+=(nvidia-suspend nvidia-resume nvidia-hibernate)
 # Another network manager already in use stays
 if systemctl -q is-enabled NetworkManager 2>/dev/null || systemctl -q is-enabled dhcpcd 2>/dev/null; then
 	echo "Keeping the network manager of this system"
