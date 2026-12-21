@@ -1,7 +1,7 @@
 color=@background@
 inside-color=@background@
-ring-color=@grey20@
-key-hl-color=@accent@
+ring-color=@accent@
+key-hl-color=@bright@
 line-color=@background@
 separator-color=@background@
 text-color=@accent@
@@ -11,3 +11,18 @@ text-ver-color=@accent@
 inside-wrong-color=@background@
 ring-wrong-color=ff3b30
 text-wrong-color=ff3b30
+inside-clear-color=@background@
+ring-clear-color=@accent@
+text-clear-color=@accent@
+ring-caps-lock-color=@yellow@
+text-caps-lock-color=@yellow@
+inside-caps-lock-color=@background@
+caps-lock-key-hl-color=@bright@
+layout-bg-color=@background@
+layout-border-color=@background@
+layout-text-color=@text@
+# The ring is always there, so a locked screen is easy to recognise
+indicator-idle-visible
+indicator-caps-lock
+show-failed-attempts
+show-keyboard-layout
