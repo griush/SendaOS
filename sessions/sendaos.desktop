@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=SendaOS
+Comment=Sway with the SendaOS desktop
+Exec=senda-session
+Type=Application

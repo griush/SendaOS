@@ -100,6 +100,8 @@ if [[ ! -e $home/.config/senda/settings ]]; then
 	usermod -s /usr/bin/zsh "$user"
 	# Documents, Downloads... in the language of the system
 	as_user env "$(grep -s ^LANG= /etc/locale.conf || echo LANG=C.UTF-8)" xdg-user-dirs-update || true
+	# The desktop config is ready before the first login. senda-session applies it again at each login
+	as_user env -u SWAYSOCK "$system/bin/senda" apply || true
 elif [[ -n $last ]]; then
 	# Only the files that this version adds, so a file that the user deleted does not come back
 	while IFS= read -r file; do starter "${file#home/}"; done < <(git diff --name-only --diff-filter=A "$last" HEAD -- home)

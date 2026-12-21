@@ -4,6 +4,9 @@
 [ "$TERM" = linux ] && printf '\033]P3ff8c00\033]PBffb347'
 # Left aligned, with spaces in front: centring would move each line of the logo separately
 logo=$(sed 's/^/                          /' /usr/local/share/sendaos/branding/name-console.txt 2>/dev/null)
-exec tuigreet --time --remember --asterisks --cmd senda-session \
+# The sessions menu (F3) offers only SendaOS: Sway started on its own has no desktop
+# config and does not work with NVIDIA's driver. No X11 sessions. The password is not shown
+sessions=/usr/local/share/sendaos/sessions
+exec tuigreet --time --remember --cmd senda-session --sessions "$sessions" --xsessions "$sessions/none" \
     --greeting "${logo:-SendaOS}" --greet-align left \
     --theme 'greet=yellow;border=yellow;prompt=yellow;time=yellow;button=yellow;action=darkgray;text=white;input=white;container=black'
