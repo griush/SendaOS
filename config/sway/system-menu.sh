@@ -17,6 +17,9 @@ fi
 # 10 Left arrow), $1 is the chosen entry and ROFI_DATA the level being shown
 level=${ROFI_DATA:-main}
 back='󰁍  Back'
+senda=$'\U000f02f5  Senda'
+update=$'\U000f06b0  Update'
+apply=$'\U000f012c  Apply'
 
 # later COMMAND: runs it once rofi has closed. Printing no list closes rofi
 later() { setsid -f sh -c "sleep 0.15; exec $1" >/dev/null 2>&1 </dev/null; exit 0; }
@@ -46,7 +49,10 @@ elif [[ $ROFI_RETV = 1 ]]; then
 		main:*Power)            level=power ;;
 		main:*Lock)             later "$lock" ;;
 		main:*"Quick settings") level=quick ;;
+		main:"$senda")			level=senda ;;
 		main:*Launcher)         later "$launcher" ;;
+		senda:"$update")		later "foot -T 'SendaOS update' sh -c 'senda update; echo; read -p \"Press Enter to close\" x'" ;;
+		senda:"$apply")			later "senda apply" ;;
 		power:*"Shut down")     later "systemctl poweroff" ;;
 		power:*Restart)         later "systemctl reboot" ;;
 		power:*"Log out")       later "swaymsg exit" ;;
@@ -63,7 +69,10 @@ printf '\0data\x1f%s\n\0no-custom\x1ftrue\n' "$level"
 case $level in
 	main)
 		printf '\0prompt\x1fSendaOS\n'
-		printf '%s\n' "󰀻  Launcher" "󰘮  Quick settings" "󰌾  Lock" "󰐥  Power" ;;
+		printf '%s\n' "󰀻  Launcher" "$senda" "󰘮  Quick settings" "󰌾  Lock" "󰐥  Power" ;;
+	senda)
+		printf '\0prompt\x1fSenda\n'
+		printf '%s\n' "$update" "$apply" "$back" ;;
 	power)
 		printf '\0prompt\x1fPower\n'
 		printf '%s\n' "󰐥  Shut down" "󰜉  Restart" "󰍃  Log out" "󰤄  Suspend" "$back" ;;
