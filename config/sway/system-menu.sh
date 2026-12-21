@@ -1,0 +1,86 @@
+#!/bin/bash
+# SendaOS menu: Super+X, or the mountain in the bar. One rofi window that stays open:
+# each level replaces the list in place. Left arrow or "Back" goes back one level,
+# Esc closes it. Pressing Super+X again closes it too.
+# Its look: ~/.config/rofi/config.rasi
+dir=~/.local/share/senda/sway
+lock=$dir/lock.sh
+launcher='rofi -show drun'
+
+# Started by Super+X or the bar: open rofi with this script as its list
+if [[ -z ${ROFI_RETV-} ]]; then
+	pkill -x rofi && exit 0             # already open (menu or launcher): close it
+	exec rofi -show senda -modi "senda:$0" -no-show-icons -kb-move-char-back Control+b -kb-custom-1 Left
+fi
+
+# From here on rofi runs this script: ROFI_RETV says why (0 opened, 1 entry chosen,
+# 10 Left arrow), $1 is the chosen entry and ROFI_DATA the level being shown
+level=${ROFI_DATA:-main}
+back='󰁍  Back'
+
+# later COMMAND: runs it once rofi has closed. Printing no list closes rofi
+later() { setsid -f sh -c "sleep 0.15; exec $1" >/dev/null 2>&1 </dev/null; exit 0; }
+
+# Power modes of power-profiles-daemon, through busctl (powerprofilesctl takes 0.2 s to start)
+ppd=(net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles)
+mode_label() {
+	case $1 in
+		performance) echo "󰓅  Performance" ;;
+		balanced)    echo "󰗑  Balanced" ;;
+		power-saver) echo "󰌪  Saving" ;;
+	esac
+}
+
+parent() {
+	case $1 in
+		mode) echo quick ;;
+		*)    echo main ;;
+	esac
+}
+
+# What was chosen: an action (runs and closes) or the next level
+if [[ $ROFI_RETV = 10 || ${1-} = "$back" ]]; then
+	level=$(parent "$level")
+elif [[ $ROFI_RETV = 1 ]]; then
+	case $level:$1 in
+		main:*Power)            level=power ;;
+		main:*Lock)             later "$lock" ;;
+		main:*"Quick settings") level=quick ;;
+		main:*Launcher)         later "$launcher" ;;
+		power:*"Shut down")     later "systemctl poweroff" ;;
+		power:*Restart)         later "systemctl reboot" ;;
+		power:*"Log out")       later "swaymsg exit" ;;
+		power:*Suspend)         later "systemctl suspend" ;;   # Sway locks the screen first
+		quick:*"Power mode")    level=mode ;;
+		mode:*Performance*)     busctl set-property "${ppd[@]}" ActiveProfile s performance; exit 0 ;;
+		mode:*Balanced*)        busctl set-property "${ppd[@]}" ActiveProfile s balanced; exit 0 ;;
+		mode:*Saving*)          busctl set-property "${ppd[@]}" ActiveProfile s power-saver; exit 0 ;;
+	esac
+fi
+
+# Show the list of the level
+printf '\0data\x1f%s\n\0no-custom\x1ftrue\n' "$level"
+case $level in
+	main)
+		printf '\0prompt\x1fSendaOS\n'
+		printf '%s\n' "󰀻  Launcher" "󰘮  Quick settings" "󰌾  Lock" "󰐥  Power" ;;
+	power)
+		printf '\0prompt\x1fPower\n'
+		printf '%s\n' "󰐥  Shut down" "󰜉  Restart" "󰍃  Log out" "󰤄  Suspend" "$back" ;;
+	quick)
+		printf '\0prompt\x1fQuick settings\n'
+		printf '%s\n' "󰓅  Power mode" "$back" ;;
+	mode)
+		printf '\0prompt\x1fPower mode\n'
+		now=$(busctl get-property "${ppd[@]}" ActiveProfile 2>/dev/null | cut -d'"' -f2)
+		if [[ -z $now ]]; then
+			echo "Not available on this computer"
+		else
+			offered=$(busctl get-property "${ppd[@]}" Profiles | grep -oE '"Profile" s "[a-z-]+"' | cut -d'"' -f4)
+			for name in performance balanced power-saver; do
+				grep -qx "$name" <<<"$offered" || continue
+				echo "$(mode_label "$name")$([[ $name = "$now" ]] && echo "  󰄬")"
+			done
+		fi
+		echo "$back" ;;
+esac

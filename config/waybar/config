@@ -4,6 +4,7 @@
     "height": 24,
     "spacing": 0,
     "modules-left": [
+        "custom/menu",
         "sway/workspaces",
         "sway/mode"
     ],
@@ -20,11 +21,15 @@
         "network#wifi",
         "custom/wifi-off",
         "bluetooth",
-        "power-profiles-daemon",
         "battery",
         "custom/weather",
         "custom/date"
     ],
+    "custom/menu": {
+        "format": "󰋵",
+        "tooltip-format": "SendaOS menu (Super+X)",
+        "on-click": "~/.local/share/senda/sway/system-menu.sh"
+    },
     "sway/workspaces": {
         "disable-scroll": true
     },
@@ -134,16 +139,6 @@
         "title-len": 30,
         "dynamic-len": 45,
         "tooltip-format": "{title}\n{artist}\n{album}"
-    },
-    "power-profiles-daemon": {
-        "format": "{icon} <span color='#@grey40@'>|</span>",
-        "format-icons": {
-            "default": "󰓅 ?",
-            "performance": "󰓅 power",
-            "balanced": "󰗑 balanced",
-            "power-saver": "󰌪 saving"
-        },
-        "tooltip-format": "Power profile: {profile}\nClick to change"
     },
     "network#wired": {
         "interface": "e*",

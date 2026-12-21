@@ -34,7 +34,7 @@ swaybg
 swaylock
 swayidle
 waybar
-wofi
+rofi
 foot
 grim
 slurp

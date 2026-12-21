@@ -1,0 +1,11 @@
+// SendaOS defaults for rofi: app launcher (Super+D) and SendaOS menu (Super+X).
+// Your changes go in ~/.config/rofi/config.rasi. Docs: man rofi, man rofi-theme
+configuration {
+    modi: "drun";
+    show-icons: true;
+    icon-theme: "Senda";
+    drun-display-format: "{name}";
+    display-drun: "Run";
+    case-sensitive: false;
+}
+@theme "~/.local/share/senda/rofi/senda.rasi"

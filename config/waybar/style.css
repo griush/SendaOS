@@ -15,11 +15,13 @@ tooltip label { color: #@bright@; }
 #workspaces button:hover { background: #@grey13@; box-shadow: none; text-shadow: none; }
 #workspaces button.focused { background: #@accent@; color: #@on_accent@; }
 #workspaces button.urgent { background: #ff3b30; color: #000000; }
+#custom-menu { padding: 0 10px; color: #@accent@; font-size: 15px; }
+#custom-menu:hover { background: #@grey13@; }
 #mode { padding: 0 8px; background: #ff3b30; color: #000000; }
 
 #custom-disk, #wireplumber, #custom-date, #tray { padding: 0 8px; color: #@bright@; }
 /* These can be hidden, so their text ends with its own separator */
-#backlight, #network, #custom-wifi-off, #bluetooth, #battery, #power-profiles-daemon { padding: 0 0 0 8px; color: #@bright@; }
+#backlight, #network, #custom-wifi-off, #bluetooth, #battery { padding: 0 0 0 8px; color: #@bright@; }
 #custom-sep { color: #@grey40@; }
 /* State colours, xterm bright ANSI:
    green = good, yellow = attention, red = problem, cyan/blue = neutral, grey = off */
@@ -50,5 +52,3 @@ tooltip label { color: #@bright@; }
 #custom-weather.sunny { color: @yellow; }
 #mpris { padding-left: 8px; color: #@accent@; }
 #mpris.paused { color: @grey; }
-#power-profiles-daemon.performance { color: @yellow; }
-#power-profiles-daemon.power-saver { color: @green; }

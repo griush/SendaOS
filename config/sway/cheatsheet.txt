@@ -2,6 +2,7 @@
   [1;38;2;@accent_rgb@mBASICS[0m
    [1;37mSuper+Enter          [0mTerminal
    [1;37mSuper+D              [0mApp launcher
+   [1;37mSuper+X              [0mSendaOS menu
    [1;37mSuper+Shift+B        [0mBrowser
    [1;37mSuper+Shift+F        [0mFile manager
    [1;37mSuper+Shift+Q        [0mClose window

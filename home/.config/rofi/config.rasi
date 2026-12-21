@@ -1,0 +1,9 @@
+// Your rofi config: app launcher and SendaOS menu. SendaOS never changes this file.
+// Docs: man rofi, man rofi-theme
+
+// SendaOS defaults. Without this line, everything is up to you
+@import "~/.local/share/senda/rofi/config.rasi"
+
+// Your changes go below and win over the defaults. Examples:
+// configuration { show-icons: false; }
+// window { width: 700px; }
