@@ -100,6 +100,14 @@ if [[ ! -e $home/.config/senda/settings ]]; then
 	usermod -s /usr/bin/zsh "$user"
 	# Documents, Downloads... in the language of the system
 	as_user env "$(grep -s ^LANG= /etc/locale.conf || echo LANG=C.UTF-8)" xdg-user-dirs-update || true
+	# kew's music folder has that language's name too (Música, Musik...). Only in SendaOS's
+	# own copy of kewrc: a kewrc that the user already had stays as it is
+	music=$(as_user xdg-user-dir MUSIC 2>/dev/null || true)
+	if [[ -n $music && $music != "$home" ]] && cmp -s "$home/.config/kew/kewrc" home/.config/kew/kewrc; then
+		[[ $music = "$home"/* ]] && music="~${music#"$home"}"
+		music=${music//[&|\\]/\\&}
+		as_user sed -i "s|^path=~/Music\$|path=$music|" "$home/.config/kew/kewrc"
+	fi
 	# The desktop config is ready before the first login. senda-session applies it again at each login
 	as_user env -u SWAYSOCK "$system/bin/senda" apply || true
 elif [[ -n $last ]]; then
