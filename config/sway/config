@@ -41,7 +41,7 @@ client.urgent           #ff3b30 #ff3b30    #000000 #ff3b30   #ff3b30
 ### Basics
 bindsym $mod+Return exec $term
 bindsym $mod+d exec $menu
-# Browser: preloaded hidden at login, this key shows/hides it
+# Browser. Its files are read into memory at login, so it opens faster
 bindsym $mod+Shift+b exec $dir/browser.sh
 exec $dir/browser.sh preload
 bindsym $mod+Shift+f exec thunar
