@@ -154,6 +154,9 @@ exec swayidle -w \
     timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
     before-sleep '$lock'
 
+### Password window for programs that need administrator rights, such as app installers
+exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+
 ### Look of GTK apps
 exec_always gsettings set org.gnome.desktop.interface gtk-theme Breeze
 exec_always gsettings set org.gnome.desktop.interface color-scheme @color_scheme@

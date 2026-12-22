@@ -46,6 +46,7 @@ xdg-desktop-portal
 xdg-desktop-portal-gtk
 xdg-desktop-portal-wlr
 power-profiles-daemon
+polkit-gnome # password window for programs that need administrator rights
 python
 
 # Programs
