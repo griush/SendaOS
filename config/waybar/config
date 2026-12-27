@@ -76,7 +76,7 @@
         "format-no-controller": ""
     },
     "custom/keyboard": {
-        "exec": "~/.local/share/senda/waybar/keyboard.py",
+        "exec": "~/.local/share/senda/waybar/keyboard.sh",
         "return-type": "json",
         "format": "󰌌 {} <span color='#@grey40@'>|</span>",
         "on-click": "SENDA_LEVEL=keyboard ~/.local/share/senda/sway/system-menu.sh"
