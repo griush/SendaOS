@@ -2,10 +2,12 @@
 # SendaOS menu: Super+X, or the mountain in the bar. One rofi window that stays open:
 # each level replaces the list in place. Left arrow or "Back" goes back one level,
 # Esc closes it. Pressing Super+X again closes it too.
+# SENDA_LEVEL=keyboard system-menu.sh opens it at that level.
 # Its look: ~/.config/rofi/config.rasi
 dir=~/.local/share/senda/sway
 lock=$dir/lock.sh
 idle=$dir/idle.sh
+keyboard=$dir/keyboard.sh
 launcher='rofi -show drun'
 
 # Started by Super+X or the bar: open rofi with this script as its list
@@ -16,12 +18,14 @@ fi
 
 # From here on rofi runs this script: ROFI_RETV says why (0 opened, 1 entry chosen,
 # 10 Left arrow), $1 is the chosen entry and ROFI_DATA the level being shown
-level=${ROFI_DATA:-main}
+level=${ROFI_DATA:-${SENDA_LEVEL:-main}}
 back='󰁍  Back'
 senda=$'\U000f02f5  Senda'
 update=$'\U000f06b0  Update'
 apply=$'\U000f012c  Apply'
 autolock=$'\U000f051b  Auto lock'
+layout=$'\U000f030c  Keyboard layout'
+tick=$'  \U000f012c'
 
 # later COMMAND: runs it once rofi has closed. Printing no list closes rofi
 later() { setsid -f sh -c "sleep 0.15; exec $1" >/dev/null 2>&1 </dev/null; exit 0; }
@@ -38,8 +42,8 @@ mode_label() {
 
 parent() {
 	case $1 in
-		mode|idle) echo quick ;;
-		*)         echo main ;;
+		mode|idle|keyboard) echo quick ;;
+		*)                  echo main ;;
 	esac
 }
 
@@ -61,6 +65,8 @@ elif [[ $ROFI_RETV = 1 ]]; then
 		power:*Suspend)         later "systemctl suspend" ;;   # Sway locks the screen first
 		quick:*"Power mode")    level=mode ;;
 		quick:"$autolock")      level=idle ;;
+		quick:"$layout")        level=keyboard ;;
+		keyboard:*)             "$keyboard" set "${1%"$tick"}" >/dev/null 2>&1; exit 0 ;;
 		idle:Disable*)          later "$idle off" ;;
 		idle:*" min"*)          later "$idle ${1%% *}" ;;
 		mode:*Performance*)     busctl set-property "${ppd[@]}" ActiveProfile s performance; exit 0 ;;
@@ -83,7 +89,7 @@ case $level in
 		printf '%s\n' "󰐥  Shut down" "󰜉  Restart" "󰍃  Log out" "󰤄  Suspend" "$back" ;;
 	quick)
 		printf '\0prompt\x1fQuick settings\n'
-		printf '%s\n' "󰓅  Power mode" "$autolock" "$back" ;;
+		printf '%s\n' "󰓅  Power mode" "$autolock" "$layout" "$back" ;;
 	mode)
 		printf '\0prompt\x1fPower mode\n'
 		now=$(busctl get-property "${ppd[@]}" ActiveProfile 2>/dev/null | cut -d'"' -f2)
@@ -102,7 +108,11 @@ case $level in
 		now=$("$idle" show)
 		for time in 5 10 15 off; do
 			[[ $time = off ]] && name=Disable || name="$time min"
-			echo "$name$([[ $time = "$now" ]] && echo "  󰄬")"
+			echo "$name$([[ $time = "$now" ]] && echo "$tick")"
 		done
+		echo "$back" ;;
+	keyboard)
+		printf '\0prompt\x1fKeyboard layout\n'
+		"$keyboard" list | sed "1s/\$/$tick/"   # the first one is in use
 		echo "$back" ;;
 esac

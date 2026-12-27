@@ -14,6 +14,7 @@ BROWSER=""
 # Keyboard layout and variant. Default: American English (QWERTY).
 # Examples: "es" and "" (Spanish), "fr" and "" (French), "us" and "dvorak" (Dvorak)
 # All of them: man xkeyboard-config
+# The menu can change it too (Super+X, Quick settings); a new value here replaces that choice
 KEYBOARD_LAYOUT=""
 KEYBOARD_VARIANT=""
 

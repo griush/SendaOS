@@ -21,6 +21,7 @@
         "network#wifi",
         "custom/wifi-off",
         "bluetooth",
+        "custom/keyboard",
         "battery",
         "custom/weather",
         "custom/date"
@@ -73,6 +74,12 @@
         "on-click": "~/.local/share/senda/waybar/open.sh bluetooth",
         "on-click-right": "rfkill toggle bluetooth",
         "format-no-controller": ""
+    },
+    "custom/keyboard": {
+        "exec": "~/.local/share/senda/waybar/keyboard.py",
+        "return-type": "json",
+        "format": "󰌌 {} <span color='#@grey40@'>|</span>",
+        "on-click": "SENDA_LEVEL=keyboard ~/.local/share/senda/sway/system-menu.sh"
     },
     "battery": {
         "interval": 10,

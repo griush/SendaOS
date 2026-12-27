@@ -25,6 +25,9 @@ input type:touchpad {
     dwt enabled
 }
 
+# The layout chosen in the SendaOS menu (Quick settings, Keyboard layout), if any
+exec_always $dir/keyboard.sh
+
 ### Look
 seat * xcursor_theme breeze_cursors 24
 font pango:DejaVu Sans Mono 10
