@@ -9,6 +9,7 @@ man-db
 man-pages
 less
 unzip
+tree
 greetd
 greetd-tuigreet
 
