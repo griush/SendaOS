@@ -28,6 +28,10 @@ input type:touchpad {
 # The layout chosen in the SendaOS menu (Quick settings, Keyboard layout), if any
 exec_always $dir/keyboard.sh
 
+# Several screens: arranged as chosen in the SendaOS menu (Quick settings, Screens)
+exec_always $dir/screens.sh
+exec $dir/screens.sh watch
+
 ### Look
 seat * xcursor_theme breeze_cursors 24
 font pango:DejaVu Sans Mono 10

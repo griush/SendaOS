@@ -8,6 +8,7 @@ dir=~/.local/share/senda/sway
 lock=$dir/lock.sh
 idle=$dir/idle.sh
 keyboard=$dir/keyboard.sh
+screens=$dir/screens.sh
 launcher='rofi -show drun'
 
 # Started by Super+X or the bar: open rofi with this script as its list
@@ -25,6 +26,7 @@ update=$'\U000f06b0  Update'
 apply=$'\U000f012c  Apply'
 autolock=$'\U000f051b  Auto lock'
 layout=$'\U000f030c  Keyboard layout'
+monitors=$'\U000f0379  Screens'
 tick=$'  \U000f012c'
 
 # later COMMAND: runs it once rofi has closed. Printing no list closes rofi
@@ -42,8 +44,8 @@ mode_label() {
 
 parent() {
 	case $1 in
-		mode|idle|keyboard) echo quick ;;
-		*)                  echo main ;;
+		mode|idle|keyboard|screens) echo quick ;;
+		*)                          echo main ;;
 	esac
 }
 
@@ -66,6 +68,9 @@ elif [[ $ROFI_RETV = 1 ]]; then
 		quick:*"Power mode")    level=mode ;;
 		quick:"$autolock")      level=idle ;;
 		quick:"$layout")        level=keyboard ;;
+		quick:"$monitors")      level=screens ;;
+		screens:*)              mode=$("$screens" list | awk -F"|" -v name="${1%"$tick"}" '$2 == name { print $1 }')
+		                        [[ $mode ]] && later "$screens set $mode"; exit 0 ;;
 		keyboard:*)             "$keyboard" set "${1%"$tick"}" >/dev/null 2>&1; exit 0 ;;
 		idle:Disable*)          later "$idle off" ;;
 		idle:*" min"*)          later "$idle ${1%% *}" ;;
@@ -89,7 +94,7 @@ case $level in
 		printf '%s\n' "󰐥  Shut down" "󰜉  Restart" "󰍃  Log out" "󰤄  Suspend" "$back" ;;
 	quick)
 		printf '\0prompt\x1fQuick settings\n'
-		printf '%s\n' "󰓅  Power mode" "$autolock" "$layout" "$back" ;;
+		printf '%s\n' "󰓅  Power mode" "$autolock" "$layout" "$monitors" "$back" ;;
 	mode)
 		printf '\0prompt\x1fPower mode\n'
 		now=$(busctl get-property "${ppd[@]}" ActiveProfile 2>/dev/null | cut -d'"' -f2)
@@ -114,5 +119,11 @@ case $level in
 	keyboard)
 		printf '\0prompt\x1fKeyboard layout\n'
 		"$keyboard" list | sed "1s/\$/$tick/"   # the first one is in use
+		echo "$back" ;;
+	screens)
+		printf '\0prompt\x1fScreens\n'
+		found=$("$screens" list)
+		if [[ -z $found ]]; then echo "Only one screen is connected"
+		else while IFS='|' read -r _ name now; do echo "$name${now:+$tick}"; done <<<"$found"; fi
 		echo "$back" ;;
 esac

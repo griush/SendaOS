@@ -47,6 +47,8 @@ xdg-desktop-portal
 xdg-desktop-portal-gtk
 xdg-desktop-portal-wlr
 power-profiles-daemon
+wl-mirror # duplicate screens
+jq # reads the answers of Sway in the scripts
 polkit-gnome # password window for programs that need administrator rights
 python
 
