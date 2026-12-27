@@ -5,6 +5,7 @@
 # Its look: ~/.config/rofi/config.rasi
 dir=~/.local/share/senda/sway
 lock=$dir/lock.sh
+idle=$dir/idle.sh
 launcher='rofi -show drun'
 
 # Started by Super+X or the bar: open rofi with this script as its list
@@ -20,6 +21,7 @@ back='󰁍  Back'
 senda=$'\U000f02f5  Senda'
 update=$'\U000f06b0  Update'
 apply=$'\U000f012c  Apply'
+autolock=$'\U000f051b  Auto lock'
 
 # later COMMAND: runs it once rofi has closed. Printing no list closes rofi
 later() { setsid -f sh -c "sleep 0.15; exec $1" >/dev/null 2>&1 </dev/null; exit 0; }
@@ -36,8 +38,8 @@ mode_label() {
 
 parent() {
 	case $1 in
-		mode) echo quick ;;
-		*)    echo main ;;
+		mode|idle) echo quick ;;
+		*)         echo main ;;
 	esac
 }
 
@@ -58,6 +60,9 @@ elif [[ $ROFI_RETV = 1 ]]; then
 		power:*"Log out")       later "swaymsg exit" ;;
 		power:*Suspend)         later "systemctl suspend" ;;   # Sway locks the screen first
 		quick:*"Power mode")    level=mode ;;
+		quick:"$autolock")      level=idle ;;
+		idle:Disable*)          later "$idle off" ;;
+		idle:*" min"*)          later "$idle ${1%% *}" ;;
 		mode:*Performance*)     busctl set-property "${ppd[@]}" ActiveProfile s performance; exit 0 ;;
 		mode:*Balanced*)        busctl set-property "${ppd[@]}" ActiveProfile s balanced; exit 0 ;;
 		mode:*Saving*)          busctl set-property "${ppd[@]}" ActiveProfile s power-saver; exit 0 ;;
@@ -78,7 +83,7 @@ case $level in
 		printf '%s\n' "󰐥  Shut down" "󰜉  Restart" "󰍃  Log out" "󰤄  Suspend" "$back" ;;
 	quick)
 		printf '\0prompt\x1fQuick settings\n'
-		printf '%s\n' "󰓅  Power mode" "$back" ;;
+		printf '%s\n' "󰓅  Power mode" "$autolock" "$back" ;;
 	mode)
 		printf '\0prompt\x1fPower mode\n'
 		now=$(busctl get-property "${ppd[@]}" ActiveProfile 2>/dev/null | cut -d'"' -f2)
@@ -91,5 +96,13 @@ case $level in
 				echo "$(mode_label "$name")$([[ $name = "$now" ]] && echo "  󰄬")"
 			done
 		fi
+		echo "$back" ;;
+	idle)
+		printf '\0prompt\x1fAuto lock\n'
+		now=$("$idle" show)
+		for time in 5 10 15 off; do
+			[[ $time = off ]] && name=Disable || name="$time min"
+			echo "$name$([[ $time = "$now" ]] && echo "  󰄬")"
+		done
 		echo "$back" ;;
 esac

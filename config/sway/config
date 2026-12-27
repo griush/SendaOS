@@ -148,11 +148,9 @@ bar {
 # Laptop screen: lowest refresh rate (60 Hz or more) in the "saving" power mode, highest in the others
 exec $dir/refresh.py
 
-# Idle: lock after 5 min, screen off 30 s later; also lock before sleeping
-exec swayidle -w \
-    timeout 300 '$lock' \
-    timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-    before-sleep '$lock'
+# Idle: lock after 5 min, screen off 30 s later; also lock before sleeping.
+# Change the time in the SendaOS menu: Quick settings, Auto lock
+exec $dir/idle.sh
 
 ### Password window for programs that need administrator rights, such as app installers
 exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
