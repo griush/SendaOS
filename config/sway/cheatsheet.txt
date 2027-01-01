@@ -26,6 +26,7 @@
   [1;38;2;@accent_rgb@mSYSTEM[0m
    [1;37mSuper+Shift+S        [0mScreenshot an area
    [1;37mPrint                [0mScreenshot the whole screen
+   [1;37mSuper+Shift+P        [0mCopy a colour of the screen
    [1;37mSuper+Shift+C        [0mApply settings
    [1;37mSuper+Shift+E        [0mExit Sway
 

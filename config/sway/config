@@ -144,6 +144,8 @@ bindsym --locked XF86MonBrightnessDown exec $dir/brightness.sh down
 ### Screenshots, copied to the clipboard: full screen / selected area
 bindsym Print exec grim - | wl-copy
 bindsym $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy
+# Colour picker: click a point of the screen to copy its colour, like #ff8c00. Esc leaves
+bindsym $mod+Shift+p exec hyprpicker -a -l
 
 ### Bar (your changes: ~/.config/waybar)
 # Sway does not expand ~ or $HOME here, so call it by name
