@@ -56,7 +56,7 @@ fi
 ### System files
 step "System files"
 for file in etc/greetd/config.toml etc/gtk-3.0/settings.ini etc/gtk-4.0/settings.ini etc/issue \
-	etc/pacman.d/hooks/*; do
+	etc/pacman.d/hooks/* etc/polkit-1/rules.d/*; do
 	install -Dm644 "$file" "/$file"
 done
 install -m644 branding/os-release /usr/lib/os-release

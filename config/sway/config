@@ -161,6 +161,9 @@ exec $dir/refresh.py
 # Change the time in the SendaOS menu: Quick settings, Auto lock
 exec $dir/idle.sh
 
+### Time zone of the place you are in. Turn it off in the SendaOS menu: Quick settings, Time zone
+exec $dir/timezone.sh watch
+
 ### Password window for programs that need administrator rights, such as app installers
 exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 
