@@ -1,0 +1,31 @@
+# The programs that open each type of file. A choice of the user, in ~/.config/mimeapps.list, wins
+[Default Applications]
+application/mxf=mpv.desktop
+application/vnd.ms-asf=mpv.desktop
+application/vnd.rn-realmedia=mpv.desktop
+video/3gpp=mpv.desktop
+video/3gpp2=mpv.desktop
+video/dv=mpv.desktop
+video/matroska=mpv.desktop
+video/mp2t=mpv.desktop
+video/mp4=mpv.desktop
+video/mpeg=mpv.desktop
+video/ogg=mpv.desktop
+video/quicktime=mpv.desktop
+video/vnd.avi=mpv.desktop
+video/vnd.mpegurl=mpv.desktop
+video/vnd.rn-realvideo=mpv.desktop
+video/webm=mpv.desktop
+video/x-flic=mpv.desktop
+video/x-flv=mpv.desktop
+video/x-ms-wmv=mpv.desktop
+video/x-ogm+ogg=mpv.desktop
+video/x-theora+ogg=mpv.desktop
+
+# mpv can open music too, but that is for kew
+audio/flac=kew.desktop
+audio/mp4=kew.desktop
+audio/mpeg=kew.desktop
+audio/ogg=kew.desktop
+audio/vnd.wave=kew.desktop
+audio/webm=kew.desktop

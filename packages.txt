@@ -57,7 +57,8 @@ python
 thunar
 gvfs
 tumbler
-kew
+kew # music
+mpv # videos
 vis
 vis-lexers
 fastfetch
