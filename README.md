@@ -16,6 +16,6 @@ The installer runs from the official Arch Linux USB:
 
 ```bash
 pacman -Sy git
-git clone --branch v0.3.1 https://github.com/griush/SendaOS
+git clone --branch v0.3.2 https://github.com/griush/SendaOS
 ./SendaOS/install.sh
 ```
