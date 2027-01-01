@@ -1,5 +1,7 @@
 -- SendaOS defaults for vis. Your changes go in ~/.config/vis/visrc.lua
-package.path = os.getenv('HOME') .. '/.local/share/senda/vis/?.lua;' .. package.path   -- finds the theme
+package.path = os.getenv('HOME') .. '/.local/share/senda/vis/?.lua;' .. package.path   -- finds the theme and autopairs
+
+require('autopairs')                        -- closes brackets and quotes: autopairs.lua
 
 vis.events.subscribe(vis.events.INIT, function()
 	vis:command('set theme senda')          -- colours: themes/senda.lua
